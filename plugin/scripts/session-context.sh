@@ -27,6 +27,12 @@ if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -z "${CLAUDE_PLUGIN_OPTION_ADO_ORG:-}" 
     "Tell the person, in plain Spanish and before anything else, to type /plugin configure brujula@brujula-equipo" \
     "in this chat, fill in the organization (the name in https://dev.azure.com/<organization>) and restart Claude."
 fi
+# A newer Brújula is published: Claude Code does not say so, and the marketplace does not
+# auto-update. Once per new session; the helper caches the latest tag for a day and never fails.
+if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ "$source" = "startup" ] \
+  && [ "${CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:-}" != 1 ]; then
+  node "$(dirname "$json")/update-check.mjs" 2>/dev/null
+fi
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "Branch: $(git branch --show-current)"
   echo "Last commits:"

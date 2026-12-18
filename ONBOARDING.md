@@ -40,6 +40,10 @@ falla y cómo arreglarlo.
 
 ## 4. Actualizar
 
+Brújula te avisa al abrir una sesión nueva cuando hay una versión publicada más reciente que la
+tuya, y Claude te da los comandos. Lo comprueba como mucho una vez al día y, si no hay red, no dice
+nada.
+
 El orden importa. Cuando se publica una versión nueva:
 
 1. Solo si trabajas en este repo (fija la versión con una etiqueta): `git pull`, cierra Claude y
