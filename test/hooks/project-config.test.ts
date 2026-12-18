@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { bash, runHook, scriptsDir } from "./helpers.js";
+import { bash, runHook, scriptsDir, sessionFreeEnv } from "./helpers.js";
 
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -112,7 +112,7 @@ describe("quality-gate with the project's test command", () => {
       input: JSON.stringify({ hook_event_name: "Stop" }),
       encoding: "utf8",
       env: {
-        ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("BRUJULA_"))),
+        ...sessionFreeEnv(),
         CLAUDE_PROJECT_DIR: dir,
         BRUJULA_GATE_FORCE: "1",
       },

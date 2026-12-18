@@ -16,15 +16,22 @@ export interface HookResult {
   stderr: string;
 }
 
+/**
+ * The environment of this test run without the session's personal settings: human overrides
+ * (BRUJULA_UNLOCK, BRUJULA_GATE_OFF...) and the plugin options the user configured
+ * (CLAUDE_PLUGIN_OPTION_ADO_CONFIRM=batch...). A test opts into them explicitly.
+ */
+export const sessionFreeEnv = (): NodeJS.ProcessEnv =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !k.startsWith("BRUJULA_") && !k.startsWith("CLAUDE_PLUGIN_OPTION_")),
+  );
+
 /** Run a hook script exactly like Claude Code does: JSON on stdin, env vars set. */
 export function runHook(script: string, input: unknown, env: Record<string, string> = {}): HookResult {
-  // Drop human overrides (BRUJULA_UNLOCK, BRUJULA_ALLOW_SECRETS) inherited from the session
-  // that runs the tests; a test opts into them explicitly through `env`.
-  const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("BRUJULA_")));
   const r = spawnSync(resolve(scriptsDir, script), {
     input: JSON.stringify(input),
     encoding: "utf8",
-    env: { ...inherited, CLAUDE_PROJECT_DIR: projectDir, ...env },
+    env: { ...sessionFreeEnv(), CLAUDE_PROJECT_DIR: projectDir, ...env },
   });
   return { code: r.status, stdout: r.stdout, stderr: r.stderr };
 }

@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scriptsDir } from "./hooks/helpers.js";
+import { scriptsDir, sessionFreeEnv } from "./hooks/helpers.js";
 
 const root = join(import.meta.dirname, "..");
 const plugin = join(root, "plugin");
@@ -174,7 +174,7 @@ describe("plugin hooks", () => {
           tool_input: { command: "rm -rf /tmp/x" },
         }),
         encoding: "utf8",
-        env: { ...process.env, CLAUDE_PROJECT_DIR: project, ...env },
+        env: { ...sessionFreeEnv(), CLAUDE_PROJECT_DIR: project, ...env },
       });
     expect(run("guard-bash.sh").stdout).toContain('"deny"');
     expect(run("guard-bash.sh", { BRUJULA_HOOKS_OFF: "1" })).toMatchObject({ status: 0, stdout: "" });
@@ -199,7 +199,7 @@ describe("plugin hooks", () => {
         tool_input: { action: "create" },
       }),
       encoding: "utf8",
-      env: { ...process.env, BRUJULA_HOOKS_OFF: "1" },
+      env: { ...sessionFreeEnv(), BRUJULA_HOOKS_OFF: "1" },
     });
     expect(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision).toBe("ask");
   });
@@ -213,7 +213,7 @@ describe("plugin hooks", () => {
         tool_input: { file_path: join(project, ".env") },
       }),
       encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: project, BRUJULA_HOOKS_OFF: "1" },
+      env: { ...sessionFreeEnv(), CLAUDE_PROJECT_DIR: project, BRUJULA_HOOKS_OFF: "1" },
     });
     expect(r.status).toBe(2);
   });
@@ -224,16 +224,12 @@ describe("plugin hooks", () => {
       const r = spawnSync(join(scriptsDir, "run-hook.sh"), [script], {
         input: JSON.stringify({ hook_event_name: "Stop", tool_input: { file_path: join(project, "a.ts") } }),
         encoding: "utf8",
-        env: { ...process.env, CLAUDE_PROJECT_DIR: project },
+        env: { ...sessionFreeEnv(), CLAUDE_PROJECT_DIR: project },
       });
       expect(r, script).toMatchObject({ status: 0, stdout: "", stderr: "" });
     }
   });
 });
-
-/** The environment of this test run without the user's BRUJULA_* switches (e.g. BRUJULA_GATE_OFF=1 claude). */
-const withoutBrujulaVars = () =>
-  Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("BRUJULA_")));
 
 describe("quality-gate in a Node project", () => {
   // A project with package.json, tsc and vitest, whose tsc fails the way it does without a tsconfig.json.
@@ -253,7 +249,7 @@ describe("quality-gate in a Node project", () => {
     spawnSync(join(scriptsDir, "run-hook.sh"), ["quality-gate.sh"], {
       input: JSON.stringify({ hook_event_name: "Stop" }),
       encoding: "utf8",
-      env: { ...withoutBrujulaVars(), CLAUDE_PROJECT_DIR: project, BRUJULA_GATE_FORCE: "1" },
+      env: { ...sessionFreeEnv(), CLAUDE_PROJECT_DIR: project, BRUJULA_GATE_FORCE: "1" },
     });
 
   it("does not run where the project has no root tsconfig.json (a monorepo, say)", () => {
@@ -313,7 +309,7 @@ describe("MCP servers of the plugin", () => {
     const resolve = (...args: string[]) => {
       const r = spawnSync(process.execPath, [launcher, ...args], {
         encoding: "utf8",
-        env: { ...process.env, BRUJULA_ADO_DRY_RUN: "1" },
+        env: { ...sessionFreeEnv(), BRUJULA_ADO_DRY_RUN: "1" },
       });
       expect(r.status, r.stderr).toBe(0);
       return JSON.parse(r.stdout) as { command: string; args: string[] };
