@@ -299,6 +299,15 @@ describe("MCP servers of the plugin", () => {
     });
   });
 
+  it("offers ado_confirm in userConfig, asking before every write by default", () => {
+    const manifest = readJson(join(plugin, ".claude-plugin/plugin.json"));
+    expect(manifest.userConfig.ado_confirm).toMatchObject({
+      type: "string",
+      options: ["each", "batch"],
+      default: "each",
+    });
+  });
+
   describe("start-ado.mjs", () => {
     const launcher = join(scriptsDir, "start-ado.mjs");
     const resolve = (...args: string[]) => {

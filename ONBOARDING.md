@@ -86,7 +86,10 @@ La guía de uso, con qué usar para cada tarea, está en [docs/USO.md](docs/USO.
   `set BRUJULA_HOOKS_OFF=1 && claude`). Siguen activos la protección de
   ficheros (`.env`, configuración), el bloqueo de secretos y la confirmación de escrituras en Azure
   DevOps.
-- Las escrituras en Azure Boards siempre piden confirmación: lee el texto exacto antes de aprobar.
+- Las escrituras en Azure Boards piden confirmación: lee el texto exacto antes de aprobar. Si
+  publicas muchas tarjetas, pon `ado_confirm` en `batch` (`/plugin configure`): confirmas el lote
+  una vez y crear o enlazar work items deja de preguntar uno a uno. Modificar o borrar sigue
+  preguntando siempre.
 
 ## Si algo falla
 

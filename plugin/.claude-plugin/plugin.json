@@ -1,7 +1,7 @@
 {
   "name": "brujula",
   "displayName": "Brújula",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Asistente de equipo: tarjetas bien definidas, backlog y publicación en Azure Boards, y revisión de código.",
   "author": {
     "name": "Equipo Brújula"
@@ -21,6 +21,13 @@
       "description": "interactive: con tu cuenta de Microsoft en el navegador (recomendado, no hay que instalar nada). azcli: con la CLI de Azure y az login.",
       "options": ["interactive", "azcli"],
       "default": "interactive"
+    },
+    "ado_confirm": {
+      "type": "string",
+      "title": "Cuándo confirmar las escrituras en Azure DevOps",
+      "description": "each: pregunta antes de cada escritura (recomendado). batch: al publicar tarjetas confirmas el lote completo una vez; crear work items y enlazarlos sigue tus permisos normales (\"no volver a preguntar\" funciona). Modificar, borrar, PR y wiki preguntan siempre. Riesgo: con batch, si no tienes una regla de permisos que pregunte, una instrucción colada en un work item podría crear tarjetas sin tu sí.",
+      "options": ["each", "batch"],
+      "default": "each"
     }
   }
 }

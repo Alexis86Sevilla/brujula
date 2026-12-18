@@ -47,4 +47,13 @@ fi
 if [[ "$name" == "repo_pull_request_write" && "$action" == "vote" ]]; then
   decide deny "Voting on a pull request (vote) is blocked: approvals are a person's decision, made in the web."
 fi
+# ado_confirm=batch (plugin userConfig): the publishing skills already show the whole batch and wait
+# for an explicit "sí", so creating work items and linking them falls back to the normal permission
+# rules, where "don't ask again" works. Changing or removing anything still asks here.
+if [[ "${CLAUDE_PLUGIN_OPTION_ADO_CONFIRM:-}" == "batch" ]]; then
+  case "$name:$action" in
+    wit_work_item_write:create | wit_work_item_write:add_child | wit_work_item_link_write:link) exit 0 ;;
+  esac
+fi
+
 decide ask "Write to Azure DevOps ($name). Read the exact payload before approving: it cannot be cleanly undone."

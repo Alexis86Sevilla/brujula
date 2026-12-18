@@ -82,6 +82,41 @@ describe("confirm-ado-write hook", () => {
     }
   });
 
+  describe("with ado_confirm=batch (the user confirms the whole batch in the skill)", () => {
+    const batch = { CLAUDE_PLUGIN_OPTION_ADO_CONFIRM: "batch" };
+
+    it.each([
+      ["wit_work_item_write", "create"],
+      ["wit_work_item_write", "add_child"],
+      ["wit_work_item_link_write", "link"],
+    ])("leaves %s %s to the normal permission rules", (tool, action) => {
+      expect(decide(ado(tool), { action }, batch)).toBeUndefined();
+    });
+
+    it.each([
+      ["wit_work_item_write", "update"],
+      ["wit_work_item_write", "update_batch"],
+      ["wit_work_item_link_write", "unlink"],
+      ["wit_work_item_link_write", "link_to_pull_request"],
+      ["wit_work_item_comment_write", "add"],
+      ["repo_pull_request_write", "create"],
+      ["wiki_upsert_page", "create"],
+      ["wit_backlog", "reorder"],
+    ])("still asks before %s %s", (tool, action) => {
+      expect(decide(ado(tool), { action }, batch).permissionDecision).toBe("ask");
+    });
+
+    it("still denies voting and bypassing branch policies", () => {
+      expect(decide(ado("repo_pull_request_write"), { action: "vote" }, batch).permissionDecision).toBe("deny");
+      expect(decide(ado("repo_pull_request_write"), { bypassPolicy: true }, batch).permissionDecision).toBe("deny");
+    });
+  });
+
+  it.each(["", "each", "bogus", "BATCH"])("asks before creating a work item when ado_confirm is %j", (value) => {
+    const out = decide(ado("wit_work_item_write"), { action: "create" }, { CLAUDE_PLUGIN_OPTION_ADO_CONFIRM: value });
+    expect(out.permissionDecision).toBe("ask");
+  });
+
   it("ignores tools of other servers", () => {
     expect(decide("mcp__other__wit_work_item_write")).toBeUndefined();
   });
