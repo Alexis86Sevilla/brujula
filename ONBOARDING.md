@@ -88,8 +88,8 @@ La guía de uso, con qué usar para cada tarea, está en [docs/USO.md](docs/USO.
   DevOps.
 - Las escrituras en Azure Boards piden confirmación: lee el texto exacto antes de aprobar. Si
   publicas muchas tarjetas, pon `ado_confirm` en `batch` (`/plugin configure`): confirmas el lote
-  una vez y crear o enlazar work items deja de preguntar uno a uno. Modificar o borrar sigue
-  preguntando siempre.
+  una vez y crear o enlazar work items deja de preguntar uno a uno. Enlazar también toca work
+  items existentes (les añade una relación). Cambiar campos o quitar enlaces sigue preguntando siempre.
 
 ## Si algo falla
 

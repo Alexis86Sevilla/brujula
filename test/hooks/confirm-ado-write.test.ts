@@ -106,6 +106,10 @@ describe("confirm-ado-write hook", () => {
       expect(decide(ado(tool), { action }, batch).permissionDecision).toBe("ask");
     });
 
+    it.each(["wit_work_item_write", "wit_work_item_link_write"])("still asks before %s with no action", (tool) => {
+      expect(decide(ado(tool), {}, batch).permissionDecision).toBe("ask");
+    });
+
     it("still denies voting and bypassing branch policies", () => {
       expect(decide(ado("repo_pull_request_write"), { action: "vote" }, batch).permissionDecision).toBe("deny");
       expect(decide(ado("repo_pull_request_write"), { bypassPolicy: true }, batch).permissionDecision).toBe("deny");
